@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: webabsen
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.compose}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env.compose}
+      MIGRATOR_DB_PASSWORD: ${MIGRATOR_DB_PASSWORD:?Set MIGRATOR_DB_PASSWORD in .env.compose}
+      RETENTION_DB_PASSWORD: ${RETENTION_DB_PASSWORD:?Set RETENTION_DB_PASSWORD in .env.compose}
+      COMPLIANCE_DB_PASSWORD: ${COMPLIANCE_DB_PASSWORD:?Set COMPLIANCE_DB_PASSWORD in .env.compose}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - webabsen_dev_pgdata:/var/lib/postgresql/data
+      - ./scripts/dev-db-init.sql:/docker-entrypoint-initdb.d/10-dev-roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d webabsen"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  webabsen_dev_pgdata:
